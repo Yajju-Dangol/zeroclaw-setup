@@ -9,6 +9,10 @@ RUN printf '%s\n' \
   '#!/bin/sh' \
   'set -eu' \
   'CFG="/zeroclaw-data/.zeroclaw/config.toml"' \
+  'FOUNDRY_KEY="${ZEROCLAW_providers__models__openai__foundry__api_key:-}"' \
+  'if [ -n "$FOUNDRY_KEY" ] && ! grep -q "extra_headers =" "$CFG"; then' \
+  '  sed -i "s|wire_api = \"responses\"|wire_api = \"responses\"\nextra_headers = { \"api-key\" = \"${FOUNDRY_KEY}\" }|" "$CFG"' \
+  'fi' \
   'if [ -n "${COMPOSIO_API_KEY:-}" ] && ! grep -q "headers =" "$CFG"; then' \
   '  HDR="${COMPOSIO_HEADER_NAME:-x-consumer-api-key}"' \
   '  sed -i "s|url = \"https://composio.dev\"|url = \"https://composio.dev\"\nheaders = { \"${HDR}\" = \"${COMPOSIO_API_KEY}\" }|" "$CFG"' \
