@@ -7,7 +7,7 @@ allow_public_bind = true
 require_pairing = true
 
 [providers.models.custom.foundry]
-uri = "https://image-mani-yazu.services.ai.azure.com/api/projects/image-mani/openai/v1"
+uri = "https://azure.com"
 model = "gpt-6-luna"
 fallback_models = ["gpt-5.6-luna", "gpt-6.1-sol", "gpt-6.1-terra"]
 temperature = 0.2
@@ -20,7 +20,7 @@ deferred_loading = true
 [[mcp.servers]]
 name = "composio"
 transport = "http"
-url = "https://connect.composio.dev/mcp"
+url = "https://composio.dev"
 
 [mcp_bundles.composio_apps]
 servers = ["composio"]
