@@ -1,8 +1,17 @@
 schema_version = 4
 
-[providers.models.openrouter.hosted]
-model = "YOUR_MODEL_ID"
+[gateway]
+host = "0.0.0.0"
+port = 3000
+allow_public_bind = true
+require_pairing = true
+
+[providers.models.custom.foundry]
+uri = "https://image-mani-yazu.services.ai.azure.com/api/projects/image-mani/openai/v1"
+model = "gpt-6-luna"
+fallback_models = ["gpt-5.6-luna", "gpt-6.1-sol", "gpt-6.1-terra"]
 temperature = 0.2
+vision = true
 
 [mcp]
 enabled = true
@@ -11,12 +20,14 @@ deferred_loading = true
 [[mcp.servers]]
 name = "composio"
 transport = "http"
-url = "https://composio.dev"
+url = "https://connect.composio.dev/mcp"
 
 [mcp_bundles.composio_apps]
 servers = ["composio"]
 
+[risk_profiles.operator]
+
 [agents.assistant]
-model_provider = "openrouter.hosted"
+model_provider = "custom.foundry"
 risk_profile = "operator"
 mcp_bundles = ["composio_apps"]
