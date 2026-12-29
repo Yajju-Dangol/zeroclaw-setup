@@ -1,0 +1,22 @@
+schema_version = 4
+
+[providers.models.openrouter.hosted]
+model = "YOUR_MODEL_ID"
+temperature = 0.2
+
+[mcp]
+enabled = true
+deferred_loading = true
+
+[[mcp.servers]]
+name = "composio"
+transport = "http"
+url = "https://composio.dev"
+
+[mcp_bundles.composio_apps]
+servers = ["composio"]
+
+[agents.assistant]
+model_provider = "openrouter.hosted"
+risk_profile = "operator"
+mcp_bundles = ["composio_apps"]
