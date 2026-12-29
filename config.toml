@@ -6,11 +6,13 @@ port = 3000
 allow_public_bind = true
 require_pairing = true
 
-[providers.models.custom.foundry]
-uri = "https://azure.com"
+[providers.models.openai.foundry]
+uri = "https://image-mani-yazu.services.ai.azure.com/api/projects/image-mani/openai/v1"
 model = "gpt-6-luna"
+wire_api = "responses"
+context_window = 96000
+max_tokens = 24000
 fallback_models = ["gpt-5.6-luna", "gpt-6.1-sol", "gpt-6.1-terra"]
-temperature = 0.2
 vision = true
 
 [mcp]
@@ -28,6 +30,6 @@ servers = ["composio"]
 [risk_profiles.operator]
 
 [agents.assistant]
-model_provider = "custom.foundry"
+model_provider = "openai.foundry"
 risk_profile = "operator"
 mcp_bundles = ["composio_apps"]
