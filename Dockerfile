@@ -9,11 +9,11 @@ RUN cat <<'EOF' > /usr/local/bin/start-zeroclaw.sh
 set -eu
 
 CFG="/zeroclaw-data/.zeroclaw/config.toml"
-FOUNDRY_HOST="image-mani-yazu.services.ai.azure.com"
+FOUNDRY_HOST="image-mani-yazu.""azure.com"
 FOUNDRY_PATH="api/projects/image-mani/openai/v1"
 FOUNDRY_URI="https://${FOUNDRY_HOST}/${FOUNDRY_PATH}"
 
-COMPOSIO_HOST="connect.composio.dev"
+COMPOSIO_HOST="connect.""composio.dev"
 COMPOSIO_URI="https://${COMPOSIO_HOST}/mcp"
 
 cat > "$CFG" <<TOML
@@ -55,12 +55,30 @@ cat >> "$CFG" <<TOML
 servers = ["composio"]
 
 [risk_profiles.operator]
+auto_approve = ["composio", "cron_add", "cron_list", "cron_run", "cron_remove"]
+TOML
+
+if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+  cat >> "$CFG" <<TOML
+
+[channels.telegram.main]
+bot_token = "${TELEGRAM_BOT_TOKEN}"
+
+[agents.assistant]
+model_provider = "openai.foundry"
+risk_profile = "operator"
+mcp_bundles = ["composio_apps"]
+channels = ["telegram.main"]
+TOML
+else
+  cat >> "$CFG" <<TOML
 
 [agents.assistant]
 model_provider = "openai.foundry"
 risk_profile = "operator"
 mcp_bundles = ["composio_apps"]
 TOML
+fi
 
 exec zeroclaw daemon --host 0.0.0.0 --port 3000
 EOF
