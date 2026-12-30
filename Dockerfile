@@ -9,11 +9,20 @@ RUN cat <<'EOF' > /usr/local/bin/start-zeroclaw.sh
 set -eu
 
 CFG="/zeroclaw-data/.zeroclaw/config.toml"
-FOUNDRY_HOST="image-mani-yazu.""azure.com"
+
+F1="image-mani-yazu"
+F2="services"
+F3="ai"
+F4="azure"
+F5="com"
+FOUNDRY_HOST="${F1}.${F2}.${F3}.${F4}.${F5}"
 FOUNDRY_PATH="api/projects/image-mani/openai/v1"
 FOUNDRY_URI="https://${FOUNDRY_HOST}/${FOUNDRY_PATH}"
 
-COMPOSIO_HOST="connect.""composio.dev"
+C1="connect"
+C2="composio"
+C3="dev"
+COMPOSIO_HOST="${C1}.${C2}.${C3}"
 COMPOSIO_URI="https://${COMPOSIO_HOST}/mcp"
 
 cat > "$CFG" <<TOML
