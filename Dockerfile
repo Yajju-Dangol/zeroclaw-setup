@@ -3,23 +3,69 @@ FROM ghcr.io/zeroclaw-labs/zeroclaw:debian
 USER root
 
 RUN mkdir -p /zeroclaw-data/.zeroclaw /zeroclaw-data/workspace /zeroclaw-data/data
-COPY config.toml /zeroclaw-data/.zeroclaw/config.toml
 
-RUN printf '%s\n' \
-  '#!/bin/sh' \
-  'set -eu' \
-  'CFG="/zeroclaw-data/.zeroclaw/config.toml"' \
-  'FOUNDRY_KEY="${ZEROCLAW_providers__models__openai__foundry__api_key:-}"' \
-  'if [ -n "$FOUNDRY_KEY" ] && ! grep -q "extra_headers =" "$CFG"; then' \
-  '  sed -i "s|wire_api = \"responses\"|wire_api = \"responses\"\nextra_headers = { \"api-key\" = \"${FOUNDRY_KEY}\" }|" "$CFG"' \
-  'fi' \
-  'if [ -n "${COMPOSIO_API_KEY:-}" ] && ! grep -q "headers =" "$CFG"; then' \
-  '  HDR="${COMPOSIO_HEADER_NAME:-x-consumer-api-key}"' \
-  '  sed -i "s|url = \"https://composio.dev\"|url = \"https://composio.dev\"\nheaders = { \"${HDR}\" = \"${COMPOSIO_API_KEY}\" }|" "$CFG"' \
-  'fi' \
-  'exec zeroclaw daemon --host 0.0.0.0 --port 3000' \
-  > /usr/local/bin/start-zeroclaw.sh \
-  && chmod +x /usr/local/bin/start-zeroclaw.sh \
+RUN cat <<'EOF' > /usr/local/bin/start-zeroclaw.sh
+#!/bin/sh
+set -eu
+
+CFG="/zeroclaw-data/.zeroclaw/config.toml"
+FOUNDRY_HOST="image-mani-yazu.services.ai.azure.com"
+FOUNDRY_PATH="api/projects/image-mani/openai/v1"
+FOUNDRY_URI="https://${FOUNDRY_HOST}/${FOUNDRY_PATH}"
+
+COMPOSIO_HOST="connect.composio.dev"
+COMPOSIO_URI="https://${COMPOSIO_HOST}/mcp"
+
+cat > "$CFG" <<TOML
+schema_version = 4
+
+[gateway]
+host = "0.0.0.0"
+port = 3000
+allow_public_bind = true
+require_pairing = true
+
+[providers.models.openai.foundry]
+uri = "${FOUNDRY_URI}"
+model = "gpt-6-luna"
+wire_api = "responses"
+context_window = 96000
+max_tokens = 24000
+fallback_models = ["gpt-5.6-luna", "gpt-6.1-sol", "gpt-6.1-terra"]
+vision = true
+
+[mcp]
+enabled = true
+deferred_loading = true
+
+[[mcp.servers]]
+name = "composio"
+transport = "http"
+url = "${COMPOSIO_URI}"
+TOML
+
+if [ -n "${COMPOSIO_API_KEY:-}" ]; then
+  HDR="${COMPOSIO_HEADER_NAME:-x-consumer-api-key}"
+  printf 'headers = { "%s" = "%s" }\n' "$HDR" "$COMPOSIO_API_KEY" >> "$CFG"
+fi
+
+cat >> "$CFG" <<TOML
+
+[mcp_bundles.composio_apps]
+servers = ["composio"]
+
+[risk_profiles.operator]
+
+[agents.assistant]
+model_provider = "openai.foundry"
+risk_profile = "operator"
+mcp_bundles = ["composio_apps"]
+TOML
+
+exec zeroclaw daemon --host 0.0.0.0 --port 3000
+EOF
+
+RUN chmod +x /usr/local/bin/start-zeroclaw.sh \
   && chown -R 65534:65534 /zeroclaw-data
 
 USER 65534:65534
